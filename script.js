@@ -239,16 +239,30 @@
 
   function updateResumo() {
     if (cart.length === 0) { document.getElementById('resumoBox').style.display = 'none'; return; }
-    var preco35 = isQuarta() ? 22.50 : 30.00; // promo: 2x45 = 22.50 cada
     var preco20 = 12.00;
     var subtotal = 0;
     var linhas = '';
+
+    // Conta total de pizzas 35cm no carrinho
+    var total35 = cart.reduce(function(s, i) { return s + (i.size === '35cm' ? i.qty : 0); }, 0);
+    // Na quarta: pares de 35cm saem por R$45 (R$22,50 cada), as ímpares pagam R$30
+    var pares35    = isQuarta() ? Math.floor(total35 / 2) : 0;
+    var impares35  = total35 - (pares35 * 2);
+    var desconto35 = pares35 * (60.00 - 45.00); // economia: 2x30=60 → 45 = R$15 por par
+
     cart.forEach(function(item) {
-      var unit = item.size === '35cm' ? preco35 : preco20;
+      var unit  = item.size === '35cm' ? 30.00 : preco20;
       var total = unit * item.qty;
       subtotal += total;
       linhas += item.qty + 'x ' + item.name + ' (' + item.size + ') = ' + brl(total) + '<br>';
     });
+
+    // Aplica desconto da promoção de quarta
+    if (pares35 > 0) {
+      subtotal -= desconto35;
+      linhas += '<span style="color:#25d366;">Promo Quarta: ' + pares35 + ' par(es) 35cm = ' + brl(pares35 * 45) + ' (-' + brl(desconto35) + ')</span><br>';
+    }
+
     var totalFinal = subtotal + taxaEntrega;
     var resumoItens = document.getElementById('resumoItens');
     var resumoTotal = document.getElementById('resumoTotal');
